@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Efficiency Platform: sign in</title>
+  <link rel="stylesheet" th:href="@{/dashboard.css}">
+</head>
+<body>
+<main class="narrow">
+  <h1>Token Efficiency Platform</h1>
+  <p>Sign in with a project <strong>read</strong> key. Ingest keys cannot open the dashboard.</p>
+  <p class="error" th:if="${error}" th:text="${error}"></p>
+  <form method="post" th:action="@{/dashboard/login}" autocomplete="off">
+    <input type="hidden" name="_csrf" th:value="${csrf}">
+    <label for="key">Read key</label>
+    <input id="key" name="key" type="password" autocomplete="off" required maxlength="256">
+    <button type="submit">Sign in</button>
+  </form>
+</main>
+</body>
+</html>

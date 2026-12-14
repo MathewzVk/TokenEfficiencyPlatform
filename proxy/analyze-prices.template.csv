@@ -1,0 +1,7 @@
+# Prices for `tep-proxy analyze --prices analyze-prices.template.csv` (copy this file and fill it in).
+# USD per 1,000,000 tokens, from the providers' OFFICIAL pricing pages. There is no built-in price list.
+# cached_read_per_mtok = cache hits/reads. cache_write_per_mtok may be empty: writes then price at the input rate.
+# Any request with cache-creation tokens is reported as approximate (the write TTL, 5m/1h, is not modeled in M4a).
+# Rows containing REPLACE_ME are rejected.
+provider,model,input_per_mtok,cached_read_per_mtok,output_per_mtok,cache_write_per_mtok
+REPLACE_ME_provider,REPLACE_ME_model,0,0,0,

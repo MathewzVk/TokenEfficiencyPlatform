@@ -1,0 +1,55 @@
+# tep-proxy configuration. Precedence: defaults < this file < environment variables < CLI flags.
+# SECRETS NEVER GO IN THIS FILE. The TEP API key is read from the TEP_API_KEY environment variable only.
+# The proxy refuses to start if this file contains a key named api_key or secret.
+# Pass a file with --config=path or TEP_CONFIG=path.
+
+# Address the proxy listens on. Env: TEP_LISTEN, flag: --listen
+listen: 127.0.0.1:8787
+
+# Upstream providers. Requests to /v1/messages* (or carrying an anthropic-version / x-api-key header) go to
+# Anthropic; all other /v1/* requests go to OpenAI. Env: TEP_OPENAI_UPSTREAM, TEP_ANTHROPIC_UPSTREAM
+openai_upstream: https://api.openai.com
+anthropic_upstream: https://api.anthropic.com
+
+# If false, the proxy only forwards and never talks to the TEP server. Env: TEP_EMIT_EVENTS
+emit_events: true
+
+# Base URL of the TEP server (required when emit_events is true). Env: TEP_SERVER_URL
+server_url: http://localhost:8080
+
+# Optional project id sent in events (the API key decides the project; a mismatch is rejected per event).
+# Env: TEP_PROJECT_ID. Can be overridden per request with the X-TEP-Project header.
+# project_id: 1
+
+# Who the usage is attributed to. Resolution order: X-TEP-User header, then this value (Env: TEP_USER_ID),
+# then the OS username. Stored as given unless user_id_mode is "hash".
+# user_id: alice
+
+# "plain" stores the user id as resolved. "hash" stores its SHA-256 hex digest instead
+# (for teams that do not want usernames in the dashboard). Env: TEP_USER_ID_MODE
+user_id_mode: plain
+
+# Event source label, e.g. claude-code | sdk | agent. Override per request with the X-TEP-Source header.
+# Env: TEP_SOURCE
+source: unknown
+
+# Events are sent in batches: whichever of batch_size (1..500) or flush_interval is reached first.
+# Env: TEP_BATCH_SIZE, TEP_FLUSH_INTERVAL
+batch_size: 50
+flush_interval: 2s
+
+# Max events held in memory while the server is slow or down. When full, new events are dropped (never the request).
+# Env: TEP_QUEUE_SIZE
+queue_size: 10000
+
+# Delivery retries per batch (exponential backoff with jitter, doubling from retry_base, capped at 30s).
+retry_max: 6
+retry_base: 500ms
+
+# Add an X-TEP-Warning response header when X-TEP-Tag-* headers were adjusted or dropped (duplicate keys after
+# normalization, keys that collide with reserved proxy tags, invalid keys). It only ever adds a header; no provider header
+# is changed. Set false to never add it. Env: TEP_WARNING_HEADER
+warning_header: true
+
+# Verbose logging. This never logs request or response bodies, Authorization headers or API keys. Env: TEP_DEBUG
+debug: false

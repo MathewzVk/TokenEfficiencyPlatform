@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: tep
+      POSTGRES_USER: tep
+      POSTGRES_PASSWORD: tep
+    ports:
+      - "5432:5432"
+    volumes:
+      - tep-pgdata:/var/lib/postgresql/data
+
+volumes:
+  tep-pgdata:

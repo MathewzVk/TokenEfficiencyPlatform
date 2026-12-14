@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<table th:fragment="groupTable(rows, label)">
+  <thead><tr><th th:text="${label}"></th><th class="n">Events</th><th class="n">Spend</th><th></th><th class="n">Tokens sent</th><th class="n">Output</th><th class="n">Cache hit</th></tr></thead>
+  <tbody>
+    <tr th:each="r : ${rows}" th:classappend="${r.other} ? 'other'">
+      <td th:text="${r.key}"></td><td class="n" th:text="${r.events}"></td><td class="n"><span th:if="${r.lowerBound}" title="Includes interrupted streams: lower bound">&ge; </span><span th:text="${r.spend}"></span></td>
+      <td><svg width="104" height="10" aria-hidden="true"><rect class="bar" x="0" y="0" height="10" th:attr="width=${r.bar}"></rect></svg></td>
+      <td class="n" th:text="${r.tokens}"></td><td class="n" th:text="${r.output}"></td><td class="n" th:text="${r.cacheHit}"></td>
+    </tr>
+    <tr th:if="${rows.isEmpty()}"><td colspan="7" class="muted">No events in this range.</td></tr>
+  </tbody>
+</table>
+</body>
+</html>

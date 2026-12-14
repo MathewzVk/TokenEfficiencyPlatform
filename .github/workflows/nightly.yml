@@ -1,0 +1,43 @@
+# Nightly and on-demand: full tests plus the dashboard performance gate with the report saved as an artifact.
+# Assumes GitHub Actions; delete this file if you use a different CI and run the same commands there:
+#   server tests: (cd server && mvn -B test)     proxy (full suite incl. slow CLI tests): (cd proxy && ./build.sh ci)     perf gate: scripts/perf.sh
+name: nightly
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Server tests (Testcontainers needs Docker, available on ubuntu-latest)
+        run: cd server && mvn -B test
+      - name: Proxy vet, tests with -race, cross-compile (in a golang container)
+        run: cd proxy && ./build.sh ci
+
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Dashboard performance gate (1M events; fails if the default 30-day page takes 1s or more)
+        run: scripts/perf.sh 1000000
+      - name: Save the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-report
+          path: perf-reports/*.txt
+          if-no-files-found: warn

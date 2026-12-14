@@ -1,0 +1,22 @@
+# Prices in USD per 1,000,000 tokens, copied from the providers' official pricing pages on 2026-11-19:
+#   https://platform.claude.com/docs/en/about-claude/pricing
+#   https://developers.openai.com/api/docs/pricing  (standard tier, short context)
+# cache_write_per_mtok is the Anthropic 5-minute cache-write price. Events with cache-creation tokens are always
+# flagged approximate_cost because the 5m/1h write tier is not modeled. OpenAI cache writes are left empty (not mapped).
+# standard_max_input_tokens: prompts above it are priced differently by the provider and are flagged pricing_tier_unmodeled.
+provider,model,input_per_mtok,cached_input_per_mtok,output_per_mtok,effective_from,cache_write_per_mtok,standard_max_input_tokens
+anthropic,claude-fable-5-2,8,0.20,40,2026-11-19,10,
+anthropic,claude-opus-5-5,4,0.20,20,2026-11-19,5,
+anthropic,claude-sonnet-5-5,2,0.10,10,2026-11-19,2.50,
+anthropic,claude-haiku-5-5,0.10,0.01,0.50,2026-11-19,0.125,100000
+openai,gpt-6.2-astra,8,0.40,40,2026-11-19,,272000
+openai,gpt-6.2-sol,2,0.10,10,2026-11-19,,272000
+openai,gpt-6.1-terra,1,0.05,5,2026-11-19,,272000
+openai,gpt-6-luna,0.10,0.01,0.50,2026-11-19,,272000
+openai,gpt-5.6-sol,4,0.40,20,2026-11-19,,272000
+openai,gpt-5.6-terra,2,0.20,12,2026-11-19,,272000
+openai,gpt-5.6-luna,0.20,0.02,1.20,2026-11-19,,272000
+openai,gpt-5.5,5,0.50,30,2026-11-19,,272000
+openai,gpt-5.4-mini,0.75,0.075,4.50,2026-11-19,,
+openai,gpt-5.4-nano,0.20,0.02,1.25,2026-11-19,,
+openai,gpt-5-nano,0.05,0.005,0.40,2026-11-19,,

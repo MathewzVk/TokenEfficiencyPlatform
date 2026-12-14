@@ -1,0 +1,7 @@
+# Models used by the opt-in live smoke test (build tag "live"; run with .\build.ps1 live).
+# They are not hardcoded in the test. Defaults are the cheapest models on the providers' pricing pages when this was
+# written (OpenAI https://developers.openai.com/api/docs/pricing, Anthropic https://platform.claude.com/docs/en/about-claude/pricing).
+# Change them here, or override per run with the environment variables LIVE_OPENAI_MODEL and LIVE_ANTHROPIC_MODEL.
+# The test prints the models it used and the token counts it observed.
+openai_model: gpt-5-nano
+anthropic_model: claude-haiku-5-5

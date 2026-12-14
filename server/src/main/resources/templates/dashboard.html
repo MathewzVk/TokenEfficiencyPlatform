@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Efficiency Platform: dashboard</title>
+  <link rel="stylesheet" th:href="@{/dashboard.css}">
+</head>
+<body>
+<header>
+  <h1>Token Efficiency Platform</h1>
+  <form method="post" th:action="@{/dashboard/logout}" class="inline">
+    <input type="hidden" name="_csrf" th:value="${csrf}">
+    <button type="submit">Sign out</button>
+  </form>
+</header>
+<main>
+  <form method="get" th:action="@{/dashboard}" class="filter">
+    <label for="from">From (UTC)</label>
+    <input id="from" name="from" type="date" th:value="${d.from}">
+    <label for="to">To (UTC)</label>
+    <input id="to" name="to" type="date" th:value="${d.to}">
+    <button type="submit">Apply</button>
+    <span class="muted">All dates are UTC. Max range 366 days.</span>
+  </form>
+
+  <section class="cards">
+    <div class="card"><div class="label"><span th:text="${d.lowerBound} ? 'Spend (lower bound)' : 'Spend'"></span></div><div class="value"><span th:if="${d.lowerBound}">&ge; </span><span th:text="${d.spend}"></span></div></div>
+    <div class="card"><div class="label">Dollars saved</div><div class="value" th:classappend="${d.savingsNegative} ? 'neg'" th:text="${d.dollarsSaved}"></div></div>
+    <div class="card"><div class="label">Tokens saved</div><div class="value" th:text="${d.tokensSaved}"></div></div>
+    <div class="card"><div class="label">Cache hit rate</div><div class="value" th:text="${d.cacheHit}"></div></div>
+    <div class="card"><div class="label">Events</div><div class="value" th:text="${d.events}"></div></div>
+    <div class="card"><div class="label">Tokens sent / output</div><div class="value small"><span th:text="${d.tokensSent}"></span> / <span th:text="${d.tokensOutput}"></span></div></div>
+  </section>
+  <p class="muted">
+    Savings count only events where a technique was applied and usage is complete
+    (<span th:text="${d.savingsEvents}"></span> event(s)). In observe mode savings are zero.
+  </p>
+  <ul class="caveats" th:if="${!d.caveats.isEmpty()}">
+    <li th:each="c : ${d.caveats}" th:text="${c}"></li>
+  </ul>
+
+  <section>
+    <h2>Spend by day (UTC)</h2>
+    <svg class="chart" viewBox="0 0 900 160" width="100%" height="160" preserveAspectRatio="none" role="img" aria-label="Spend by day">
+      <rect th:each="b : ${d.bars}" class="bar" th:attr="x=${b.x},y=${b.y},width=${b.w},height=${b.h}"><title th:text="${b.label}"></title></rect>
+    </svg>
+    <div class="axis"><span th:text="${d.chartFirst}"></span><span>max <span th:text="${d.chartMax}"></span> per day</span><span th:text="${d.chartLast}"></span></div>
+  </section>
+
+  <section>
+    <h2>Spend by model</h2>
+    <table th:replace="~{fragments :: groupTable(${d.byModel}, 'Model')}"></table>
+  </section>
+  <section>
+    <h2>Spend by developer</h2>
+    <p class="muted">Top 50 by spend; the rest are grouped as "Other".</p>
+    <table th:replace="~{fragments :: groupTable(${d.byUser}, 'Developer')}"></table>
+  </section>
+  <section>
+    <h2>Spend by source</h2>
+    <p class="muted">Top 50 by spend; the rest are grouped as "Other".</p>
+    <table th:replace="~{fragments :: groupTable(${d.bySource}, 'Source')}"></table>
+  </section>
+
+  <section>
+    <h2>Largest requests</h2>
+    <p class="muted">Groups by model and source with the highest average input tokens per request.</p>
+    <table>
+      <thead><tr><th>Model</th><th>Source</th><th class="n">Requests</th><th class="n">Avg tokens sent</th><th class="n">Max tokens sent</th><th class="n">Avg output</th></tr></thead>
+      <tbody>
+        <tr th:each="r : ${d.largest}">
+          <td th:text="${r.model}"></td><td th:text="${r.source}"></td><td class="n" th:text="${r.requests}"></td>
+          <td class="n" th:text="${r.avgSent}"></td><td class="n" th:text="${r.maxSent}"></td><td class="n" th:text="${r.avgOutput}"></td>
+        </tr>
+        <tr th:if="${d.largest.isEmpty()}"><td colspan="6" class="muted">No events in this range.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Top wasteful request types</h2>
+    <p class="muted">Available after M4 (needs the saver's measurements of tool output and repeated context).</p>
+  </section>
+
+  <section>
+    <h2>Data quality</h2>
+    <p class="muted">Events carrying each flag in this range (an event can carry several).</p>
+    <table>
+      <thead><tr><th>Flag</th><th class="n">Events</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr th:each="f : ${d.flags}"><td th:text="${f.label}"></td><td class="n" th:text="${f.count}"></td><td class="muted" th:text="${f.note}"></td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+</body>
+</html>

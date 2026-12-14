@@ -1,0 +1,49 @@
+server:
+  # Localhost only by default. Remote access is an explicit choice: set TEP_BIND_ADDRESS (and put TLS in front).
+  address: ${TEP_BIND_ADDRESS:127.0.0.1}
+  servlet:
+    session:
+      tracking-modes: cookie
+
+spring:
+  application:
+    name: tep-server
+  datasource:
+    url: ${TEP_DB_URL:jdbc:postgresql://localhost:5432/tep}
+    username: ${TEP_DB_USER:tep}
+    password: ${TEP_DB_PASSWORD:tep}
+    hikari:
+      maximum-pool-size: ${TEP_DB_POOL_SIZE:10}
+  flyway:
+    enabled: true
+  thymeleaf:
+    cache: true
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+
+tep:
+  pricing:
+    # Service tiers priced at the standard rate, from the providers' API docs. A reported service_tier outside these
+    # lists marks the event pricing_tier_unmodeled + approximate_cost. Anthropic usage.service_tier: standard | priority |
+    # batch. OpenAI response service_tier: auto | default | flex | scale | priority | fast ('default' = standard pricing).
+    standard-tiers:
+      openai: default
+      anthropic: standard
+  dashboard:
+    # Result cache for dashboard loads, keyed by (project, date range). 0 disables it. JSON /v1/reports/* is never cached.
+    cache-ttl: ${TEP_DASHBOARD_CACHE_TTL:30s}
+    cache-max-entries: 200
+    # At most this many dashboards are computed at once (six queries each). Extra requests queue; after queue-timeout
+    # they get a 503 "busy, retry" page. Each dashboard query is cancelled after query-timeout.
+    max-concurrent-computations: ${TEP_DASHBOARD_MAX_CONCURRENT:3}
+    queue-timeout: ${TEP_DASHBOARD_QUEUE_TIMEOUT:10s}
+    query-timeout: ${TEP_DASHBOARD_QUERY_TIMEOUT:15s}
+    # Comma-separated proxy IPs/CIDRs whose X-Forwarded-For is trusted for the sign-in rate limit. Empty = never trust it.
+    trusted-proxies: ${TEP_TRUSTED_PROXIES:}
+    session-timeout: ${TEP_SESSION_TIMEOUT:8h}
+    signin-max-failures: 5
+    signin-window: 15m
+    behind-tls: ${TEP_BEHIND_TLS:false}
+  events:
+    max-batch-size: 500
+    max-tags-bytes: 2048

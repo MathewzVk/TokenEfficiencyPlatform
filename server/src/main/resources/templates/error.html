@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <title>Token Efficiency Platform</title>
+  <link rel="stylesheet" th:href="@{/dashboard.css}">
+</head>
+<body>
+<main class="narrow">
+  <h1>Request not accepted</h1>
+  <p class="error" th:text="${message} ?: 'The request could not be completed.'"></p>
+  <p><a th:href="@{/dashboard}">Back to the dashboard</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+target/
+.idea/
+*.iml
+.env
+.env.*
+!.env.example
+perf-reports/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

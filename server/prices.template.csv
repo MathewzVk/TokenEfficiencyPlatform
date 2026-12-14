@@ -1,0 +1,11 @@
+# Template. Fill from the official provider pricing pages. Prices are USD per 1,000,000 tokens.
+# cached_input_per_mtok (cache reads) may be empty: reads then bill at the input price.
+# cache_write_per_mtok (cache creation) may be empty: writes then bill at the input price. Events with cache-creation
+#   tokens are always flagged approximate_cost because the write retention tier (5m/1h, 30m/12h) is not modeled.
+# effective_from: YYYY-MM-DD (UTC midnight) or ISO-8601 instant.
+# standard_max_input_tokens (optional): the prompt size above which the provider prices differently (for example the
+#   long-context threshold on the pricing page). Events above it are flagged pricing_tier_unmodeled + approximate_cost.
+#   Leave empty if the model has no such threshold.
+# Rows with REPLACE_ME are rejected by the importer. Delete or edit them.
+provider,model,input_per_mtok,cached_input_per_mtok,output_per_mtok,effective_from,cache_write_per_mtok,standard_max_input_tokens
+REPLACE_ME_provider,REPLACE_ME_model,0,0,0,2025-01-01,,
